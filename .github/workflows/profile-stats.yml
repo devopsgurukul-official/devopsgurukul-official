@@ -1,15 +1,9 @@
-name: Refresh profile statistics
+name: Propose profile statistics
 
 on:
   workflow_dispatch:
   schedule:
     - cron: "23 3 * * *"
-  push:
-    branches: [main]
-    paths:
-      - README.md
-      - .github/scripts/**
-      - .github/workflows/profile-stats.yml
 
 permissions: {}
 
@@ -23,17 +17,36 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
+      pull-requests: write
+      actions: write
     steps:
+      - name: Check for a pending statistics PR
+        id: pending
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh pr list --repo "$GITHUB_REPOSITORY" --base develop --state open \
+            --json headRefName --jq '[.[] | select(.headRefName | startswith("feature/profile-stats-"))] | length')
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          if [[ "$count" != 0 ]]; then
+            echo "::notice::A statistics PR is already open. Merge or close it before proposing another update."
+          fi
       - uses: actions/checkout@v7.0.1
+        if: steps.pending.outputs.count == '0'
         with:
-          ref: main
+          ref: develop
       - name: Test the statistics updater
+        if: steps.pending.outputs.count == '0'
         run: python3 -B -m unittest discover -s .github/scripts -p 'test_*.py'
       - name: Refresh public statistics
+        if: steps.pending.outputs.count == '0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -B .github/scripts/update_stats.py
-      - name: Publish updated statistics
+      - name: Propose updated statistics
+        if: steps.pending.outputs.count == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if git diff --quiet -- README.md; then
             echo "Public statistics are already up to date."
@@ -41,6 +54,13 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          branch="feature/profile-stats-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git switch -c "$branch"
           git add README.md
           git commit -m "Refresh public profile statistics"
-          git push origin HEAD:main
+          git push origin "$branch"
+          pr_url=$(gh pr create --base develop --head "$branch" \
+            --title "Refresh public profile statistics" \
+            --body "Automated public statistics update. Merge this PR to publish the refreshed counts; no protected branch is pushed directly.")
+          echo "Proposed statistics update: $pr_url"
+          gh workflow run branch-policy.yml --ref develop -f "pull_request=${pr_url##*/}"
