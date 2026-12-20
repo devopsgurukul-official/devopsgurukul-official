@@ -2,7 +2,7 @@ name: Branch policy
 
 on:
   pull_request_target:
-    branches: [develop, main, "release-*"]
+    branches: [develop, main]
     types: [opened, reopened, synchronize, edited, ready_for_review]
   workflow_dispatch:
     inputs:
@@ -33,7 +33,6 @@ jobs:
           head=$(jq -r '.head.ref' <<< "$pr")
           source=$(jq -r '.head.repo.full_name' <<< "$pr")
           sha=$(jq -r '.head.sha' <<< "$pr")
-          release_pattern='^release-(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
           context="branch-policy/$base"
           state=failure
           case "$base" in
@@ -41,11 +40,7 @@ jobs:
               if [[ "$head" == feature/?* ]]; then state=success; fi
               ;;
             main)
-              if [[ "$source" == "$GITHUB_REPOSITORY" && "$head" =~ $release_pattern ]]; then state=success; fi
-              ;;
-            release-*)
-              context=branch-policy/release
-              if [[ "$base" =~ $release_pattern && "$source" == "$GITHUB_REPOSITORY" && "$head" == develop ]]; then state=success; fi
+              if [[ "$source" == "$GITHUB_REPOSITORY" && "$head" == develop ]]; then state=success; fi
               ;;
             *)
               echo "::error::Unsupported target branch"
@@ -54,9 +49,9 @@ jobs:
           esac
           gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$sha" \
             -f state="$state" -f context="$context" \
-            -f description="Required flow: feature/* -> develop -> release-X.Y.Z -> main" \
+            -f description="Required flow: feature/* -> develop -> main" \
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           if [[ "$state" != success ]]; then
-            echo "::error::PR must follow feature/* -> develop -> release-X.Y.Z -> main; promotions must stay within this repository."
+            echo "::error::PR must follow feature/* -> develop -> main; promotions must stay within this repository."
             exit 1
           fi

@@ -65,4 +65,4 @@ Counts cover only our public GitHub repositories and followers. [GitHub Actions]
 
 See the [website](https://devopsgurukul-official.github.io/) for current fees, the curriculum and our Gurus.
 
-For repository changes and release branches, see the [contribution guide](.github/CONTRIBUTING.md).
+For repository changes, release tags and GitHub Releases, see the [contribution guide](.github/CONTRIBUTING.md).
