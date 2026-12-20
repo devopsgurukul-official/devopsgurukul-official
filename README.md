@@ -43,7 +43,13 @@ Learn from **five industry Gurus** who use these tools at work, review your prog
 ## Public GitHub statistics
 
 <!-- github-stats:start -->
-Public statistics will appear after the first automated refresh.
+
+| Public repositories | Followers | Stars received | Forks |
+| :---: | :---: | :---: | :---: |
+| 2 | 0 | 0 | 0 |
+
+Last refreshed: **2026-12-20 (UTC)**.
+
 <!-- github-stats:end -->
 
 Counts cover only our public GitHub repositories and followers. They refresh daily through [GitHub Actions](https://github.com/devopsgurukul-official/devopsgurukul-official/actions/workflows/profile-stats.yml), without a third-party stats service. Our contribution graph is available below this README on the profile.
