@@ -1,0 +1,46 @@
+name: Refresh profile statistics
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 3 * * *"
+  push:
+    branches: [main]
+    paths:
+      - README.md
+      - .github/scripts/**
+      - .github/workflows/profile-stats.yml
+
+permissions: {}
+
+concurrency:
+  group: profile-statistics
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+      - name: Test the statistics updater
+        run: python3 -B -m unittest discover -s .github/scripts -p 'test_*.py'
+      - name: Refresh public statistics
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .github/scripts/update_stats.py
+      - name: Publish updated statistics
+        run: |
+          if git diff --quiet -- README.md; then
+            echo "Public statistics are already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "Refresh public profile statistics"
+          git push origin HEAD:main
