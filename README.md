@@ -52,7 +52,7 @@ Last refreshed: **2026-12-20 (UTC)**.
 
 <!-- github-stats:end -->
 
-Counts cover only our public GitHub repositories and followers. They refresh daily through [GitHub Actions](https://github.com/devopsgurukul-official/devopsgurukul-official/actions/workflows/profile-stats.yml), without a third-party stats service. Our contribution graph is available below this README on the profile.
+Counts cover only our public GitHub repositories and followers. [GitHub Actions](https://github.com/devopsgurukul-official/devopsgurukul-official/actions/workflows/profile-stats.yml) proposes updates daily through pull requests; refreshed counts appear after the PR is merged. No third-party stats service is used. Our contribution graph is available below this README on the profile.
 
 ## Explore our repositories
 
@@ -64,3 +64,5 @@ Counts cover only our public GitHub repositories and followers. They refresh dai
 [Chat on WhatsApp](https://wa.me/919424770177?text=Hi%20DevOps%20Gurukul%21%20I%27d%20like%20to%20book%20a%20free%20demo%20class.) to ask about the next batch or book a free demo class.
 
 See the [website](https://devopsgurukul-official.github.io/) for current fees, the curriculum and our Gurus.
+
+For repository changes and release branches, see the [contribution guide](.github/CONTRIBUTING.md).

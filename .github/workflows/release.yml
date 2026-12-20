@@ -1,0 +1,38 @@
+name: Validate profile release
+
+on:
+  create:
+
+permissions: {}
+
+jobs:
+  validate:
+    if: github.event.ref_type == 'branch' && startsWith(github.event.ref, 'release-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate the release snapshot
+        env:
+          RELEASE_BRANCH: ${{ github.event.ref }}
+        run: |
+          [[ "$RELEASE_BRANCH" =~ ^release-(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || {
+            echo "::error::Release branch must be named release-X.Y.Z"; exit 1;
+          }
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/develop || {
+            echo "::error::Create releases from reviewed commits already merged into develop"; exit 1;
+          }
+      - name: Test the profile statistics updater
+        run: python3 -B -m unittest discover -s .github/scripts -p 'test_*.py'
+      - name: Record the release snapshot
+        env:
+          RELEASE_BRANCH: ${{ github.event.ref }}
+        run: |
+          printf 'Validated **%s** at commit %s.\n\n' "$RELEASE_BRANCH" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo 'GitHub renders the public profile README from develop (the default branch); there is no separate profile deployment.' >> "$GITHUB_STEP_SUMMARY"
