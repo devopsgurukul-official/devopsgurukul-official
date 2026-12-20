@@ -22,6 +22,8 @@ After the `develop` -> `main` PR has been merged:
 gh release create release-1.0.1 --target main --title "release-1.0.1" --generate-notes
 ```
 
+The repository Actions policy explicitly permits `pull_request_target` and `workflow_dispatch` only for `.github/workflows/branch-policy.yml`. This trusted workflow reads PR metadata without checking out PR code; other workflows retain GitHub's default event restrictions.
+
 GitHub displays the profile README from the default branch (`develop`). It has no separate production deployment gate, so merging a README change into `develop` makes it public immediately. The website deploys only when a stable GitHub Release is published with a versioned tag from `main`.
 
 ## Statistics automation
